@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="renderer" content="webkit">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="version" content="2025053001">
+    <title>LP Whiteboard - 小红书风格</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .masonry { columns: 2; column-gap: 12px; }
+        @media (min-width: 768px) { .masonry { columns: 3; } }
+        @media (min-width: 1024px) { .masonry { columns: 4; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 12px; }
+        .category-tab { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: all 0.2s; white-space: nowrap; background: #f5f5f5; color: #666; }
+        .category-tab.active { background: #ff2442; color: white; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #eee; padding: 8px 0; z-index: 50; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 16px; max-width: 90vw; max-height: 90vh; overflow: auto; }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 24px; border-radius: 8px; z-index: 200; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <div class="lg:pl-64 pb-16 lg:pb-0">
+            <aside id="sidebar" class="hidden lg:block fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-gray-100 z-50 flex flex-col">
+                <div class="p-6 pb-4">
+                    <div class="flex items-center space-x-2">
+                        <div id="site-logo" class="w-10 h-10 bg-primary rounded-full flex items-center justify-center overflow-hidden" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">
+                            <span class="text-white font-bold text-sm">LP</span>
+                        </div>
+                        <span class="font-bold text-xl" id="site-name">LP Whiteboard</span>
+                    </div>
+                </div>
+                <nav class="flex-1 px-4">
+                    <div class="sidebar-nav-item active" data-nav="home" onclick="switchNav('home')" style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; color: #666; cursor: pointer; margin: 4px 12px;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>发现</span>
+                    </div>
+                    <div id="sidebar-manage" class="sidebar-nav-item" data-nav="manage" onclick="openManageModal()" style="display: none; flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; color: #666; cursor: pointer; margin: 4px 12px;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426-1.756-2.924-1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span>管理</span>
+                    </div>
+                    <div class="sidebar-nav-item" data-nav="profile" onclick="openProfileModal()" style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; color: #666; cursor: pointer; margin: 4px 12px;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span>我</span>
+                    </div>
+                </nav>
+                <div class="p-4" id="sidebar-user"></div>
+            </aside>
+
+            <header class="sticky top-0 bg-white z-30 shadow-sm">
+                <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+                    <div class="lg:hidden flex items-center gap-2">
+                        <div id="mobile-site-logo" class="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">
+                            <span class="text-white font-bold text-xs">LP</span>
+                        </div>
+                        <span id="mobile-site-title" class="font-bold">LP Whiteboard</span>
+                    </div>
+                    <div class="flex-1 max-w-md mx-4">
+                        <div class="relative">
+                            <input type="text" placeholder="搜索..." class="w-full px-4 py-2 pl-10 bg-gray-100 rounded-full text-sm focus:outline-none" onclick="showToast('搜索功能开发中')">
+                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="desktop-post-btn" class="hidden sm:flex items-center gap-2 text-white px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style="background: linear-gradient(135deg, #ff2442, #ff6b81);" onclick="openUploadModal()">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            发布
+                        </button>
+                        <div id="user-actions"></div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="max-w-5xl mx-auto px-4 py-6">
+                <div id="category-tabs" class="flex gap-3 overflow-x-auto pb-4 mb-4"></div>
+                <div id="posts-container" class="masonry"></div>
+            </main>
+
+            <nav class="bottom-nav lg:hidden">
+                <div class="flex justify-around">
+                    <div class="nav-item" onclick="switchNav('home')" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; color: #666; cursor: pointer;">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span class="text-xs">发现</span>
+                    </div>
+                    <div id="mobile-post-nav" class="nav-item" onclick="openUploadModal()" style="display: none; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; color: #666; cursor: pointer;">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span class="text-xs">发布</span>
+                    </div>
+                    <div class="nav-item" onclick="openProfileModal()" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; color: #666; cursor: pointer;">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-xs">我</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="auth-title" class="text-xl font-bold">登录</h2>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div id="auth-username" style="display:none;" class="mb-4">
+                    <label class="block text-sm font-medium mb-2">用户名</label>
+                    <input type="text" id="username-input" class="w-full p-3 border rounded-lg" placeholder="请输入用户名">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">邮箱</label>
+                    <input type="email" id="email-input" class="w-full p-3 border rounded-lg" placeholder="请输入邮箱" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">密码</label>
+                    <input type="password" id="password-input" class="w-full p-3 border rounded-lg" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="w-full py-3 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">登录</button>
+            </form>
+            <div class="mt-4 text-center text-sm text-gray-500">
+                <span id="auth-switch-text">还没有账号？</span>
+                <button id="auth-switch-btn" onclick="toggleAuthMode()" class="font-medium ml-1" style="color: #ff2442;">注册</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content w-full max-w-2xl">
+            <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
+                <h2 class="text-lg font-bold">发布笔记</h2>
+                <button onclick="closeUploadModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 max-h-[70vh] overflow-y-auto">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">标题</label>
+                    <input type="text" id="upload-title" class="w-full p-3 border rounded-lg" placeholder="填写标题">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">类型</label>
+                    <select id="upload-type" class="w-full p-3 border rounded-lg">
+                        <option value="image">图片</option>
+                        <option value="video">视频</option>
+                        <option value="audio">音频</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">分类</label>
+                    <select id="upload-category" class="w-full p-3 border rounded-lg"></select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">图片</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-gray-400" onclick="document.getElementById('file-input').click()">
+                        <svg class="w-10 h-10 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <p class="text-gray-500">点击上传图片</p>
+                    </div>
+                    <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)" multiple>
+                    <div id="upload-preview" class="mt-3 flex gap-2 flex-wrap"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">内容</label>
+                    <textarea id="upload-content" class="w-full p-3 border rounded-lg" rows="4" placeholder="添加正文"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">标签</label>
+                    <input type="text" id="upload-tags" class="w-full p-3 border rounded-lg" placeholder="用逗号分隔多个标签">
+                </div>
+            </div>
+            <div class="sticky bottom-0 bg-white border-t p-4">
+                <button onclick="handleUpload()" class="w-full py-3 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="post-modal" class="modal-overlay" style="display:none;" onclick="closePostModal(event)">
+        <div class="modal-content w-full max-w-4xl flex flex-col lg:flex-row max-h-[90vh]" onclick="event.stopPropagation()">
+            <button onclick="event.stopPropagation(); document.getElementById('post-modal').style.display = 'none'" class="absolute top-4 left-4 z-10 lg:hidden bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            <div id="post-media" class="lg:w-1/2 bg-black flex items-center justify-center min-h-[300px]"></div>
+            <div class="lg:w-1/2 flex flex-col max-h-[90vh]">
+                <div class="flex-1 overflow-y-auto p-4">
+                    <div id="post-detail"></div>
+                </div>
+                <div class="border-t p-4 flex items-center gap-4">
+                    <button class="flex items-center gap-2 text-gray-600" onclick="likeCurrentPost()">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                        <span id="post-likes">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="manage-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
+                <h2 class="text-lg font-bold">管理后台</h2>
+                <button onclick="closeManageModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4">
+                <div class="flex gap-2 mb-6">
+                    <button onclick="switchManageTab('config')" class="manage-tab px-4 py-2 rounded-lg text-white" style="background: linear-gradient(135deg, #ff2442, #ff6b81);" data-tab="config">网站配置</button>
+                    <button onclick="switchManageTab('posts')" class="manage-tab px-4 py-2 rounded-lg bg-gray-100" data-tab="posts">内容管理</button>
+                    <button onclick="switchManageTab('categories')" class="manage-tab px-4 py-2 rounded-lg bg-gray-100" data-tab="categories">分类管理</button>
+                </div>
+                <div id="manage-config" class="manage-content">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">网站标题</label>
+                        <input type="text" id="config-title" class="w-full p-3 border rounded-lg" placeholder="输入标题">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">网站Logo</label>
+                        <div class="flex items-center gap-4">
+                            <div id="logo-preview" class="w-16 h-16 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">
+                                <span class="text-white font-bold">LP</span>
+                            </div>
+                            <label class="cursor-pointer px-4 py-2 border rounded-lg hover:bg-gray-50">
+                                上传Logo
+                                <input type="file" class="hidden" accept="image/*" onchange="handleLogoSelect(event)">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">主色调</label>
+                            <input type="color" id="config-primary-color" class="w-full h-10 rounded cursor-pointer" value="#ff2442">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">背景色</label>
+                            <input type="color" id="config-bg-color" class="w-full h-10 rounded cursor-pointer" value="#f9fafb">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="saveConfigSimple()" class="py-2 px-6 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">保存</button>
+                    </div>
+                </div>
+                <div id="manage-posts" class="manage-content" style="display:none;">
+                    <div id="manage-posts-list"></div>
+                </div>
+                <div id="manage-categories" class="manage-content" style="display:none;">
+                    <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                        <h3 class="font-medium mb-3">添加分类</h3>
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <input type="text" id="new-category-code" class="p-3 border rounded-lg" placeholder="分类代码">
+                            <input type="text" id="new-category-name" class="p-3 border rounded-lg" placeholder="分类名称">
+                            <input type="text" id="new-category-icon" class="p-3 border rounded-lg" placeholder="图标(emoji)">
+                            <input type="text" id="new-category-color" class="p-3 border rounded-lg" placeholder="颜色">
+                        </div>
+                        <button onclick="addCategory()" class="py-2 px-6 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">添加</button>
+                    </div>
+                    <div id="categories-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content w-full max-w-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">个人中心</h2>
+                <button onclick="closeProfileModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="profile-content"></div>
+        </div>
+    </div>
+
+    <div id="edit-profile-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content w-full max-w-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">编辑资料</h2>
+                <button onclick="closeEditProfileModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">头像</label>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <img id="edit-avatar-img" src="" class="w-20 h-20 rounded-full object-cover" style="display:none;">
+                        <div id="edit-avatar-placeholder" class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <label class="cursor-pointer px-4 py-2 border rounded-lg hover:bg-gray-50">
+                        更换头像
+                        <input type="file" class="hidden" accept="image/*" onchange="handleEditAvatar(event)">
+                    </label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">用户名</label>
+                <input type="text" id="edit-username" class="w-full p-3 border rounded-lg" placeholder="请输入用户名">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">个人简介</label>
+                <textarea id="edit-bio" class="w-full p-3 border rounded-lg" rows="3" placeholder="介绍一下自己"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">爱好</label>
+                <input type="text" id="edit-hobbies" class="w-full p-3 border rounded-lg" placeholder="旅行,摄影,美食">
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">联系方式</label>
+                <input type="text" id="edit-contact" class="w-full p-3 border rounded-lg" placeholder="微信号/邮箱/手机号">
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveProfile()" class="flex-1 py-3 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">保存</button>
+                <button onclick="closeEditProfileModal()" class="flex-1 py-3 border border-gray-300 rounded-lg font-medium">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 简单的配置保存函数 - 直接用 localStorage
+        function saveConfigSimple() {
+            console.log('【简单版】保存配置被点击！');
+            
+            try {
+                const titleInput = document.getElementById('config-title');
+                const primaryInput = document.getElementById('config-primary-color');
+                const bgInput = document.getElementById('config-bg-color');
+                
+                if (titleInput && titleInput.value) {
+                    siteConfig.title = titleInput.value;
+                    localStorage.setItem('siteTitle', titleInput.value);
+                }
+                if (primaryInput && primaryInput.value) {
+                    siteConfig.primaryColor = primaryInput.value;
+                    localStorage.setItem('primaryColor', primaryInput.value);
+                }
+                if (bgInput && bgInput.value) {
+                    siteConfig.bgColor = bgInput.value;
+                    localStorage.setItem('bgColor', bgInput.value);
+                }
+                if (siteConfig.logo) {
+                    localStorage.setItem('siteLogo', siteConfig.logo);
+                }
+                
+                applySiteConfig();
+                console.log('【简单版】配置保存成功！');
+                alert('配置保存成功！');
+                
+            } catch (e) {
+                console.error('【简单版】保存出错:', e);
+                alert('保存出错：' + e.message);
+            }
+        }
+        
+        // 加载配置
+        function loadConfigSimple() {
+            try {
+                const title = localStorage.getItem('siteTitle');
+                const logo = localStorage.getItem('siteLogo');
+                const primary = localStorage.getItem('primaryColor');
+                const bg = localStorage.getItem('bgColor');
+                
+                if (title) siteConfig.title = title;
+                if (logo) siteConfig.logo = logo;
+                if (primary) siteConfig.primaryColor = primary;
+                if (bg) siteConfig.bgColor = bg;
+            } catch (e) {
+                console.error('加载配置出错:', e);
+            }
+        }
+        
+        const DB_NAME = 'LPWhiteboardDB';
+        const DB_VERSION = 3;
+        let db = null;
+
+        let currentUser = null;
+        let currentCategory = 'all';
+        let currentPost = null;
+        let currentImageIndex = 0;
+        let uploadedFiles = [];
+        let editAvatarData = null;
+        let posts = [];
+        let categories = [];
+        let authMode = 'login';
+        let siteConfig = {
+            title: 'LP Whiteboard',
+            logo: null,
+            primaryColor: '#ff2442',
+            bgColor: '#f9fafb'
+        };
+
+        const defaultCategories = [
+            { id: 1, code: 'all', name: '推荐', icon: '✨', color: '#666' },
+            { id: 2, code: 'image', name: '图片', icon: '📷', color: '#999' },
+            { id: 3, code: 'video', name: '视频', icon: '🎬', color: '#444' },
+            { id: 4, code: 'travel', name: '旅行', icon: '✈️', color: '#333' },
+            { id: 5, code: 'food', name: '美食', icon: '🍜', color: '#555' },
+            { id: 6, code: 'life', name: '生活', icon: '💄', color: '#666' }
+        ];
+
+        const defaultPosts = [
+            { id: 1, title: '美丽的风景', type: 'image', category: 'travel', 
+              cover: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=500&fit=crop',
+              images: ['https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=1000&fit=crop'],
+              content: '分享一组美丽的风景照片', tags: ['风景', '旅行'],
+              author: { id: 1, name: '旅行者', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop' },
+              stats: { likes: 128, comments: 12, views: 1024 }, published: true, createdAt: Date.now() },
+            { id: 2, title: '美味的料理', type: 'image', category: 'food',
+              cover: 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=400&h=500&fit=crop',
+              images: ['https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=800&h=1000&fit=crop'],
+              content: '今天吃的美味料理', tags: ['美食', '料理'],
+              author: { id: 1, name: '美食家', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop' },
+              stats: { likes: 89, comments: 8, views: 512 }, published: true, createdAt: Date.now() }
+        ];
+
+        const defaultUsers = [
+            { id: 1, username: 'admin', email: 'travel@example.com', password: '123456', 
+              avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop',
+              bio: '热爱生活，热爱旅行', hobbies: '旅行,摄影,美食', contact: 'admin@example.com', role: 'admin' }
+        ];
+
+        const aspectRatios = ['3/4', '4/3', '1/1', '9/16'];
+
+        function safeDBOperation(fn, fallback = null) {
+            if (!db) {
+                console.warn('数据库未初始化，使用降级方案');
+                return fallback;
+            }
+            try {
+                return fn();
+            } catch (e) {
+                console.error('数据库操作失败:', e);
+                return fallback;
+            }
+        }
+
+        async function initDB() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    
+                    request.onerror = (event) => {
+                        console.error('IndexedDB打开失败:', event.target.error);
+                        resolve(null);
+                    };
+                    
+                    request.onsuccess = (event) => {
+                        db = event.target.result;
+                        console.log('IndexedDB打开成功');
+                        resolve(db);
+                    };
+                    
+                    request.onupgradeneeded = (event) => {
+                        const database = event.target.result;
+                        console.log('IndexedDB升级到版本:', DB_VERSION);
+                        
+                        if (!database.objectStoreNames.contains('users')) {
+                            database.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+                        }
+                        if (!database.objectStoreNames.contains('posts')) {
+                            const store = database.createObjectStore('posts', { keyPath: 'id', autoIncrement: true });
+                            if (!store.indexNames.contains('authorId')) {
+                                store.createIndex('authorId', 'authorId', { unique: false });
+                            }
+                        }
+                        if (!database.objectStoreNames.contains('categories')) {
+                            database.createObjectStore('categories', { keyPath: 'id', autoIncrement: true });
+                        }
+                        if (!database.objectStoreNames.contains('config')) {
+                            database.createObjectStore('config', { keyPath: 'key' });
+                        }
+                    };
+                } catch (e) {
+                    console.error('初始化数据库失败:', e);
+                    resolve(null);
+                }
+            });
+        }
+
+        async function dbGet(storeName, key) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject(new Error('数据库未初始化'));
+                    return;
+                }
+                try {
+                    const tx = db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        async function dbPut(storeName, value) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject(new Error('数据库未初始化'));
+                    return;
+                }
+                try {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.put(value);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        async function dbDelete(storeName, key) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject(new Error('数据库未初始化'));
+                    return;
+                }
+                try {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const req = store.delete(key);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        async function dbGetAll(storeName) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject(new Error('数据库未初始化'));
+                    return;
+                }
+                try {
+                    const tx = db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        async function init() {
+            console.log('开始初始化...');
+            
+            // 先加载简单版配置
+            loadConfigSimple();
+            
+            try {
+                await initDB();
+                console.log('数据库初始化完成');
+                
+                await loadInitialData();
+                console.log('初始数据加载完成');
+                
+                await loadData();
+                console.log('数据加载完成');
+                
+                await loadSiteConfig();
+                console.log('配置加载完成');
+                
+                renderCategories();
+                renderPosts();
+                updateUserUI();
+                console.log('应用初始化完成');
+            } catch (error) {
+                console.error('初始化失败:', error);
+                console.log('使用默认数据');
+                
+                posts = [...defaultPosts];
+                categories = [...defaultCategories];
+                
+                renderCategories();
+                renderPosts();
+                updateUserUI();
+                showToast('初始化完成');
+            }
+        }
+
+        async function loadInitialData() {
+            if (!db) return;
+            try {
+                const existingCategories = await dbGetAll('categories');
+                if (existingCategories.length === 0) {
+                    for (const cat of defaultCategories) {
+                        await dbPut('categories', cat);
+                    }
+                }
+                const existingPosts = await dbGetAll('posts');
+                if (existingPosts.length === 0) {
+                    for (const post of defaultPosts) {
+                        await dbPut('posts', post);
+                    }
+                }
+                const existingUsers = await dbGetAll('users');
+                if (existingUsers.length === 0) {
+                    for (const user of defaultUsers) {
+                        await dbPut('users', user);
+                    }
+                }
+            } catch (e) {
+                console.error('加载初始数据失败:', e);
+            }
+        }
+
+        async function loadData() {
+            if (db) {
+                try {
+                    posts = await dbGetAll('posts');
+                    categories = await dbGetAll('categories');
+                } catch (e) {
+                    console.error('从数据库加载失败，使用默认数据');
+                    posts = [...defaultPosts];
+                    categories = [...defaultCategories];
+                }
+            } else {
+                posts = [...defaultPosts];
+                categories = [...defaultCategories];
+            }
+            console.log('已加载', posts.length, '个帖子和', categories.length, '个分类');
+        }
+
+        async function loadSiteConfig() {
+            let loadedFromDB = false;
+            
+            if (db) {
+                try {
+                    const savedTitle = await dbGet('config', 'siteTitle');
+                    const savedLogo = await dbGet('config', 'siteLogo');
+                    const savedPrimaryColor = await dbGet('config', 'primaryColor');
+                    const savedBgColor = await dbGet('config', 'bgColor');
+                    
+                    if (savedTitle) {
+                        siteConfig.title = savedTitle.value;
+                        loadedFromDB = true;
+                    }
+                    if (savedLogo) {
+                        siteConfig.logo = savedLogo.value;
+                        loadedFromDB = true;
+                    }
+                    if (savedPrimaryColor) {
+                        siteConfig.primaryColor = savedPrimaryColor.value;
+                        loadedFromDB = true;
+                    }
+                    if (savedBgColor) {
+                        siteConfig.bgColor = savedBgColor.value;
+                        loadedFromDB = true;
+                    }
+                } catch (e) {
+                    console.error('从数据库加载配置失败:', e);
+                }
+            }
+            
+            if (!loadedFromDB) {
+                try {
+                    const lsTitle = localStorage.getItem('siteTitle');
+                    const lsLogo = localStorage.getItem('siteLogo');
+                    const lsPrimary = localStorage.getItem('primaryColor');
+                    const lsBg = localStorage.getItem('bgColor');
+                    
+                    if (lsTitle) siteConfig.title = lsTitle;
+                    if (lsLogo) siteConfig.logo = lsLogo;
+                    if (lsPrimary) siteConfig.primaryColor = lsPrimary;
+                    if (lsBg) siteConfig.bgColor = lsBg;
+                    console.log('从 localStorage 加载配置');
+                } catch (e) {
+                    console.error('从 localStorage 加载配置也失败:', e);
+                }
+            }
+            
+            applySiteConfig();
+        }
+
+        function applySiteConfig() {
+            document.getElementById('site-name').textContent = siteConfig.title;
+            const mobileTitle = document.getElementById('mobile-site-title');
+            if (mobileTitle) mobileTitle.textContent = siteConfig.title;
+            const configInput = document.getElementById('config-title');
+            if (configInput) configInput.value = siteConfig.title;
+            const primaryInput = document.getElementById('config-primary-color');
+            if (primaryInput) primaryInput.value = siteConfig.primaryColor;
+            const bgInput = document.getElementById('config-bg-color');
+            if (bgInput) bgInput.value = siteConfig.bgColor;
+            
+            document.documentElement.style.setProperty('--primary-color', siteConfig.primaryColor);
+            document.body.style.backgroundColor = siteConfig.bgColor;
+            
+            const gradient = `linear-gradient(135deg, ${siteConfig.primaryColor}, ${lightenColor(siteConfig.primaryColor, 20)})`;
+            
+            const logoDiv = document.getElementById('site-logo');
+            const mobileLogoDiv = document.getElementById('mobile-site-logo');
+            const logoPreviewDiv = document.getElementById('logo-preview');
+            
+            if (siteConfig.logo) {
+                if (logoDiv) logoDiv.innerHTML = `<img src="${siteConfig.logo}" class="w-full h-full object-cover">`;
+                if (mobileLogoDiv) mobileLogoDiv.innerHTML = `<img src="${siteConfig.logo}" class="w-full h-full object-cover">`;
+                if (logoPreviewDiv) logoPreviewDiv.innerHTML = `<img src="${siteConfig.logo}" class="w-full h-full object-cover">`;
+            } else {
+                if (logoDiv) logoDiv.innerHTML = `<span class="text-white font-bold text-sm">LP</span>`;
+                if (mobileLogoDiv) mobileLogoDiv.innerHTML = `<span class="text-white font-bold text-xs">LP</span>`;
+                if (logoPreviewDiv) logoPreviewDiv.innerHTML = `<span class="text-white font-bold">LP</span>`;
+            }
+            
+            if (logoDiv) logoDiv.style.background = gradient;
+            if (mobileLogoDiv) mobileLogoDiv.style.background = gradient;
+            if (logoPreviewDiv) logoPreviewDiv.style.background = gradient;
+            
+            document.querySelectorAll('[style*="linear-gradient(135deg, #ff2442, #ff6b81)"]').forEach(el => {
+                el.style.background = gradient;
+            });
+            
+            document.querySelectorAll('.category-tab.active').forEach(el => {
+                el.style.backgroundColor = siteConfig.primaryColor;
+            });
+        }
+
+        function lightenColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + 
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + 
+                (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+        }
+
+        function handleLogoSelect(event) {
+            const file = event.target.files[0];
+            console.log('选择Logo文件:', file);
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    console.log('Logo读取完成');
+                    siteConfig.logo = e.target.result;
+                    localStorage.setItem('siteLogo', siteConfig.logo);
+                    applySiteConfig();
+                    showToast('Logo上传成功');
+                };
+                reader.onerror = (error) => {
+                    console.error('Logo读取失败:', error);
+                    showToast('Logo上传失败');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function updateUserUI() {
+            const userActions = document.getElementById('user-actions');
+            const postBtn = document.getElementById('desktop-post-btn');
+            const mobilePost = document.getElementById('mobile-post-nav');
+            const sidebarManage = document.getElementById('sidebar-manage');
+            const sidebarUser = document.getElementById('sidebar-user');
+
+            if (currentUser) {
+                if (userActions) userActions.innerHTML = `
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="openProfileModal()">
+                        <img src="${currentUser.avatar}" class="w-8 h-8 rounded-full object-cover">
+                        <span class="text-sm hidden sm:block">${currentUser.username}</span>
+                    </div>
+                `;
+                if (postBtn) postBtn.style.display = 'flex';
+                if (mobilePost) mobilePost.style.display = 'flex';
+                if (sidebarManage && currentUser.role === 'admin') {
+                    sidebarManage.style.display = 'flex';
+                }
+                if (sidebarUser) sidebarUser.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${currentUser.avatar}" class="w-10 h-10 rounded-full object-cover">
+                        <div class="flex-1">
+                            <div class="font-semibold text-sm">${currentUser.username}</div>
+                            <div class="text-xs text-gray-400">查看主页</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                if (userActions) userActions.innerHTML = `
+                    <button onclick="openAuthModal()" class="text-sm font-medium" style="color: ${siteConfig.primaryColor};">登录</button>
+                `;
+                if (postBtn) postBtn.style.display = 'none';
+                if (mobilePost) mobilePost.style.display = 'none';
+                if (sidebarManage) sidebarManage.style.display = 'none';
+                if (sidebarUser) sidebarUser.innerHTML = `
+                    <div class="flex items-center space-x-3 cursor-pointer" onclick="openAuthModal()">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=40&h=40&fit=crop" class="w-10 h-10 rounded-full object-cover">
+                        <div class="flex-1">
+                            <div class="font-semibold text-sm">我的主页</div>
+                            <div class="text-xs text-gray-400">点击登录</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function switchNav(nav) {
+            if (nav === 'home') {
+                currentCategory = 'all';
+                renderCategories();
+                renderPosts();
+            }
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            categories.forEach(cat => {
+                const button = document.createElement('button');
+                button.className = `category-tab ${cat.code === currentCategory ? 'active' : ''}`;
+                if (cat.code === currentCategory) {
+                    button.style.backgroundColor = siteConfig.primaryColor;
+                }
+                button.innerHTML = `<span>${cat.icon}</span><span>${cat.name}</span>`;
+                button.onclick = () => {
+                    currentCategory = cat.code;
+                    renderCategories();
+                    renderPosts();
+                };
+                container.appendChild(button);
+            });
+            
+            const select = document.getElementById('upload-category');
+            if (select) select.innerHTML = categories
+                .filter(c => c.code !== 'all')
+                .map(c => `<option value="${c.code}">${c.name}</option>`)
+                .join('');
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            let filteredPosts = posts.filter(p => p.published);
+            if (currentCategory !== 'all') {
+                filteredPosts = filteredPosts.filter(p => p.category === currentCategory);
+            }
+            
+            console.log('渲染帖子数量:', filteredPosts.length);
+            
+            filteredPosts.forEach((post, index) => {
+                const card = document.createElement('div');
+                card.className = 'masonry-item';
+                const ratio = aspectRatios[index % aspectRatios.length];
+                
+                card.innerHTML = `
+                    <div class="post-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="openPostModal(${post.id})">
+                        <div class="relative" style="aspect-ratio: ${ratio};">
+                            <img src="${post.cover}" alt="${post.title}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-sm text-gray-800 line-clamp-2 mb-2">${post.title}</h3>
+                            <div class="flex items-center justify-between text-xs text-gray-500">
+                                <div class="flex items-center space-x-2">
+                                    <img src="${post.author.avatar}" class="w-5 h-5 rounded-full">
+                                    <span>${post.author.name}</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="flex items-center space-x-1">❤️ ${post.stats.likes}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openPostModal(postId) {
+            currentPost = posts.find(p => p.id === postId);
+            if (!currentPost) return;
+            currentImageIndex = 0;
+            
+            renderPostModalContent();
+            const modal = document.getElementById('post-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function renderPostModalContent() {
+            const media = document.getElementById('post-media');
+            const detail = document.getElementById('post-detail');
+            if (!media || !detail) return;
+            
+            let allImages = [currentPost.cover];
+            if (currentPost.images && currentPost.images.length > 0) {
+                allImages = currentPost.images;
+            }
+            
+            const postIndex = posts.findIndex(p => p.id === currentPost.id);
+            const ratio = aspectRatios[postIndex % aspectRatios.length];
+            
+            media.innerHTML = `
+                <div class="relative w-full bg-black flex items-center justify-center min-h-[300px]">
+                    ${allImages.length > 1 ? `
+                        <button onclick="prevImage()" class="absolute left-2 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition lg:left-4 lg:p-3">
+                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <button onclick="nextImage()" class="absolute right-2 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition lg:right-4 lg:p-3">
+                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                    <img id="main-post-image" src="${allImages[currentImageIndex]}" class="max-w-full max-h-full object-contain cursor-pointer" onclick="openFullscreenImage()">
+                    ${allImages.length > 1 ? `
+                        <div class="absolute bottom-4 flex gap-2">
+                            ${allImages.map((_, i) => `
+                                <div class="w-2 h-2 rounded-full ${i === currentImageIndex ? 'bg-white' : 'bg-white/50'}"></div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            detail.innerHTML = `
+                <div class="flex items-center gap-4 mb-4">
+                    <img src="${currentPost.author.avatar}" class="w-10 h-10 rounded-full object-cover cursor-pointer" onclick="showAuthorInfo(${currentPost.author.id})">
+                    <div>
+                        <div class="font-medium">${currentPost.author.name}</div>
+                    </div>
+                </div>
+                <h2 class="text-lg font-bold mb-3">${currentPost.title}</h2>
+                <p class="text-gray-600">${currentPost.content || ''}</p>
+                <div class="flex gap-2 mt-3">
+                    ${(currentPost.tags || []).map(tag => `<span class="px-2 py-1 bg-gray-100 rounded text-xs">#${tag}</span>`).join('')}
+                </div>
+            `;
+            
+            const likesEl = document.getElementById('post-likes');
+            if (likesEl) likesEl.textContent = currentPost.stats.likes;
+        }
+
+        function prevImage() {
+            if (!currentPost) return;
+            let allImages = [currentPost.cover];
+            if (currentPost.images && currentPost.images.length > 0) {
+                allImages = currentPost.images;
+            }
+            currentImageIndex = (currentImageIndex - 1 + allImages.length) % allImages.length;
+            renderPostModalContent();
+        }
+
+        function nextImage() {
+            if (!currentPost) return;
+            let allImages = [currentPost.cover];
+            if (currentPost.images && currentPost.images.length > 0) {
+                allImages = currentPost.images;
+            }
+            currentImageIndex = (currentImageIndex + 1) % allImages.length;
+            renderPostModalContent();
+        }
+
+        function openFullscreenImage() {
+            let allImages = [currentPost.cover];
+            if (currentPost.images && currentPost.images.length > 0) {
+                allImages = currentPost.images;
+            }
+            
+            const existingViewer = document.getElementById('fullscreen-viewer');
+            if (existingViewer) existingViewer.remove();
+            
+            const viewer = document.createElement('div');
+            viewer.id = 'fullscreen-viewer';
+            viewer.className = 'fixed inset-0 bg-black/95 z-[200] flex items-center justify-center';
+            viewer.onclick = (e) => {
+                if (e.target === viewer) viewer.remove();
+            };
+            
+            let fsImageIndex = currentImageIndex;
+            
+            const updateViewerImage = () => {
+                viewer.innerHTML = `
+                    <div class="relative w-full h-full flex items-center justify-center">
+                        <button onclick="event.stopPropagation(); fsPrevImage()" class="absolute left-2 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition lg:p-3">
+                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <img src="${allImages[fsImageIndex]}" class="max-w-full max-h-full object-contain">
+                        <button onclick="event.stopPropagation(); fsNextImage()" class="absolute right-2 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition lg:p-3">
+                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                        <button onclick="event.stopPropagation(); document.getElementById('fullscreen-viewer').remove()" class="absolute top-2 right-2 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition lg:p-3">
+                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                        ${allImages.length > 1 ? `
+                            <div class="absolute bottom-4 flex gap-2">
+                                ${allImages.map((_, i) => `
+                                    <div class="w-3 h-3 rounded-full ${i === fsImageIndex ? 'bg-white' : 'bg-white/50'}"></div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            };
+            
+            window.fsPrevImage = () => {
+                fsImageIndex = (fsImageIndex - 1 + allImages.length) % allImages.length;
+                updateViewerImage();
+            };
+            
+            window.fsNextImage = () => {
+                fsImageIndex = (fsImageIndex + 1) % allImages.length;
+                updateViewerImage();
+            };
+            
+            updateViewerImage();
+            document.body.appendChild(viewer);
+        }
+
+        function closePostModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('post-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function showAuthorInfo(authorId) {
+            console.log('显示作者信息:', authorId);
+            let author = null;
+            
+            if (db) {
+                try {
+                    const allUsers = await dbGetAll('users');
+                    author = allUsers.find(u => u.id === authorId);
+                } catch (error) {
+                    console.log('数据库不可用');
+                }
+            }
+            
+            if (!author && currentPost && currentPost.author) {
+                author = {
+                    id: currentPost.author.id,
+                    username: currentPost.author.name,
+                    avatar: currentPost.author.avatar,
+                    email: '未知邮箱',
+                    bio: '',
+                    hobbies: '',
+                    contact: ''
+                };
+            }
+            
+            if (author) {
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.style.display = 'flex';
+                modal.onclick = (e) => {
+                    if (e.target === modal) modal.remove();
+                };
+                
+                modal.innerHTML = `
+                    <div class="modal-content w-full max-w-sm p-6" onclick="event.stopPropagation()">
+                        <div class="text-center">
+                            <img src="${author.avatar}" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover">
+                            <h3 class="font-bold text-lg mb-2">${author.username}</h3>
+                            <p class="text-gray-500 text-sm mb-4">${author.email}</p>
+                            ${author.bio ? `<p class="text-gray-600 text-sm mb-2">${author.bio}</p>` : ''}
+                            ${author.hobbies ? `<p class="text-gray-500 text-xs mb-1">爱好: ${author.hobbies}</p>` : ''}
+                            ${author.contact ? `<p class="text-gray-500 text-xs mb-4">联系方式: ${author.contact}</p>` : ''}
+                            <button onclick="this.closest('.modal-overlay').remove()" class="w-full py-3 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">关闭</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+            }
+        }
+
+        async function likeCurrentPost() {
+            if (!currentPost) return;
+            currentPost.stats.likes++;
+            
+            if (db) {
+                try {
+                    await dbPut('posts', currentPost);
+                    await loadData();
+                } catch (e) {
+                    console.error('保存失败:', e);
+                }
+            }
+            
+            const likesEl = document.getElementById('post-likes');
+            if (likesEl) likesEl.textContent = currentPost.stats.likes;
+            renderPosts();
+            showToast('点赞成功');
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            document.getElementById('auth-title').textContent = authMode === 'login' ? '登录' : '注册';
+            document.getElementById('auth-username').style.display = authMode === 'register' ? 'block' : 'none';
+            document.getElementById('auth-switch-text').textContent = authMode === 'login' ? '还没有账号？' : '已有账号？';
+            document.getElementById('auth-switch-btn').textContent = authMode === 'login' ? '注册' : '登录';
+            document.querySelector('#auth-form button').textContent = authMode === 'login' ? '登录' : '注册';
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('email-input').value;
+            const password = document.getElementById('password-input').value;
+            const username = document.getElementById('username-input').value;
+
+            if (authMode === 'login') {
+                let user = null;
+                if (db) {
+                    try {
+                        const allUsers = await dbGetAll('users');
+                        user = allUsers.find(u => u.email === email && u.password === password);
+                    } catch (e) {
+                        console.error('登录时查询失败:', e);
+                    }
+                }
+                if (!user) {
+                    user = defaultUsers.find(u => u.email === email && u.password === password);
+                }
+                if (user) {
+                    currentUser = user;
+                    showToast('登录成功');
+                    closeAuthModal();
+                    updateUserUI();
+                } else {
+                    showToast('邮箱或密码错误');
+                }
+            } else {
+                const newUser = {
+                    id: Date.now(),
+                    username: username || email.split('@')[0],
+                    email: email,
+                    password: password,
+                    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop',
+                    bio: '', hobbies: '', contact: '',
+                    role: 'user'
+                };
+                if (db) {
+                    try {
+                        await dbPut('users', newUser);
+                    } catch (e) {
+                        console.error('保存用户失败:', e);
+                    }
+                }
+                currentUser = newUser;
+                showToast('注册成功');
+                closeAuthModal();
+                updateUserUI();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUserUI();
+            showToast('已退出');
+            closeProfileModal();
+        }
+
+        function openUploadModal() {
+            if (!currentUser) {
+                openAuthModal();
+                return;
+            }
+            document.getElementById('upload-modal').style.display = 'flex';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').style.display = 'none';
+            uploadedFiles = [];
+            document.getElementById('upload-preview').innerHTML = '';
+            document.getElementById('upload-title').value = '';
+            document.getElementById('upload-content').value = '';
+            document.getElementById('upload-tags').value = '';
+        }
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedFiles.push(e.target.result);
+                    const preview = document.getElementById('upload-preview');
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'w-20 h-20 object-cover rounded-lg';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleUpload() {
+            const title = document.getElementById('upload-title').value;
+            if (!title) {
+                showToast('请输入标题');
+                return;
+            }
+
+            console.log('正在发布帖子...');
+
+            const newPost = {
+                id: Date.now(),
+                title: title,
+                type: document.getElementById('upload-type').value,
+                category: document.getElementById('upload-category').value || 'image',
+                cover: uploadedFiles[0] || 'https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=400&h=500&fit=crop',
+                images: uploadedFiles,
+                content: document.getElementById('upload-content').value,
+                tags: document.getElementById('upload-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                author: { id: currentUser.id, name: currentUser.username, avatar: currentUser.avatar },
+                stats: { likes: 0, comments: 0, views: 0 },
+                published: true,
+                createdAt: Date.now()
+            };
+
+            console.log('帖子数据:', newPost);
+
+            if (db) {
+                try {
+                    await dbPut('posts', newPost);
+                } catch (e) {
+                    console.error('保存帖子失败:', e);
+                }
+            }
+            
+            posts.push(newPost);
+
+            console.log('当前帖子数量:', posts.length);
+
+            currentCategory = 'all';
+            renderCategories();
+            renderPosts();
+
+            showToast('发布成功');
+            closeUploadModal();
+        }
+
+        function openManageModal() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('权限不足');
+                return;
+            }
+            document.getElementById('manage-modal').style.display = 'flex';
+            renderManagePosts();
+            renderCategoriesList();
+            document.getElementById('config-title').value = siteConfig.title;
+        }
+
+        function closeManageModal() {
+            document.getElementById('manage-modal').style.display = 'none';
+        }
+
+        function switchManageTab(tab) {
+            document.querySelectorAll('.manage-tab').forEach(el => {
+                el.classList.remove('text-white');
+                el.classList.add('bg-gray-100');
+                el.style.background = '';
+            });
+            const activeBtn = document.querySelector(`.manage-tab[data-tab="${tab}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-gray-100');
+                activeBtn.style.background = `linear-gradient(135deg, ${siteConfig.primaryColor}, ${lightenColor(siteConfig.primaryColor, 20)})`;
+                activeBtn.classList.add('text-white');
+            }
+
+            document.querySelectorAll('.manage-content').forEach(el => el.style.display = 'none');
+            const contentEl = document.getElementById(`manage-${tab}`);
+            if (contentEl) contentEl.style.display = 'block';
+
+            if (tab === 'posts') renderManagePosts();
+            if (tab === 'categories') renderCategoriesList();
+        }
+
+        function renderManagePosts() {
+            const container = document.getElementById('manage-posts-list');
+            if (!container) return;
+            container.innerHTML = posts.map(post => `
+                <div class="flex items-center gap-4 p-3 border rounded-lg mb-2">
+                    <img src="${post.cover}" class="w-16 h-16 rounded object-cover">
+                    <div class="flex-1">
+                        <div class="font-medium">${post.title}</div>
+                        <div class="text-xs text-gray-400">${post.category} · ${post.author.name}</div>
+                    </div>
+                    <button onclick="deletePost(${post.id})" class="text-red-500 text-sm">删除</button>
+                </div>
+            `).join('');
+        }
+
+        async function deletePost(id) {
+            if (!confirm('确定删除？')) return;
+            if (db) {
+                try {
+                    await dbDelete('posts', id);
+                } catch (e) {
+                    console.error('删除帖子失败:', e);
+                }
+            }
+            posts = posts.filter(p => p.id !== id);
+            showToast('删除成功');
+            renderPosts();
+            renderManagePosts();
+        }
+
+        function renderCategoriesList() {
+            const container = document.getElementById('categories-list');
+            if (!container) return;
+            container.innerHTML = categories.map(cat => `
+                <div class="flex items-center gap-3 p-3 border rounded-lg mb-2">
+                    <span class="text-xl">${cat.icon}</span>
+                    <div class="flex-1">
+                        <div class="font-medium">${cat.name}</div>
+                        <div class="text-xs text-gray-400">${cat.code}</div>
+                    </div>
+                    ${cat.code !== 'all' ? `<button onclick="deleteCategory(${cat.id})" class="text-red-500 text-sm">删除</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function addCategory() {
+            const code = document.getElementById('new-category-code').value;
+            const name = document.getElementById('new-category-name').value;
+            if (!code || !name) {
+                showToast('请填写分类代码和名称');
+                return;
+            }
+
+            const newCat = {
+                id: Date.now(),
+                code: code,
+                name: name,
+                icon: document.getElementById('new-category-icon').value || '📝',
+                color: document.getElementById('new-category-color').value || '#666'
+            };
+
+            if (db) {
+                try {
+                    await dbPut('categories', newCat);
+                } catch (e) {
+                    console.error('添加分类失败:', e);
+                }
+            }
+            categories.push(newCat);
+            showToast('添加成功');
+            renderCategories();
+            renderCategoriesList();
+            document.getElementById('new-category-code').value = '';
+            document.getElementById('new-category-name').value = '';
+            document.getElementById('new-category-icon').value = '';
+            document.getElementById('new-category-color').value = '';
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('确定删除？')) return;
+            if (db) {
+                try {
+                    await dbDelete('categories', id);
+                } catch (e) {
+                    console.error('删除分类失败:', e);
+                }
+            }
+            categories = categories.filter(c => c.id !== id);
+            showToast('删除成功');
+            renderCategories();
+            renderCategoriesList();
+        }
+
+        function openProfileModal() {
+            const content = document.getElementById('profile-content');
+            if (!content) return;
+            if (currentUser) {
+                content.innerHTML = `
+                    <div class="text-center mb-6">
+                        <img src="${currentUser.avatar}" class="w-24 h-24 rounded-full mx-auto mb-3 object-cover">
+                        <h3 class="font-bold text-lg">${currentUser.username}</h3>
+                        <p class="text-gray-500 text-sm">${currentUser.email}</p>
+                        ${currentUser.bio ? `<p class="text-gray-600 text-sm mt-2">${currentUser.bio}</p>` : ''}
+                        ${currentUser.hobbies ? `<p class="text-gray-500 text-xs mt-1">爱好: ${currentUser.hobbies}</p>` : ''}
+                        ${currentUser.contact ? `<p class="text-gray-500 text-xs mt-1">联系方式: ${currentUser.contact}</p>` : ''}
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="openEditProfileModal()" class="w-full py-3 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">编辑资料</button>
+                        <button onclick="logout()" class="w-full py-3 border border-gray-300 rounded-lg font-medium">退出登录</button>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-gray-500 mb-4">请先登录</p>
+                        <button onclick="closeProfileModal(); openAuthModal();" class="py-3 px-6 text-white rounded-lg font-medium" style="background: linear-gradient(135deg, #ff2442, #ff6b81);">登录</button>
+                    </div>
+                `;
+            }
+            document.getElementById('profile-modal').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+
+        function openEditProfileModal() {
+            closeProfileModal();
+            document.getElementById('edit-username').value = currentUser.username || '';
+            document.getElementById('edit-bio').value = currentUser.bio || '';
+            document.getElementById('edit-hobbies').value = currentUser.hobbies || '';
+            document.getElementById('edit-contact').value = currentUser.contact || '';
+
+            const avatarImg = document.getElementById('edit-avatar-img');
+            const avatarPlaceholder = document.getElementById('edit-avatar-placeholder');
+            if (currentUser.avatar) {
+                avatarImg.src = currentUser.avatar;
+                avatarImg.style.display = 'block';
+                avatarPlaceholder.style.display = 'none';
+            } else {
+                avatarImg.style.display = 'none';
+                avatarPlaceholder.style.display = 'flex';
+            }
+            editAvatarData = null;
+            document.getElementById('edit-profile-modal').style.display = 'flex';
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('edit-profile-modal').style.display = 'none';
+        }
+
+        function handleEditAvatar(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    editAvatarData = e.target.result;
+                    const avatarImg = document.getElementById('edit-avatar-img');
+                    const avatarPlaceholder = document.getElementById('edit-avatar-placeholder');
+                    avatarImg.src = editAvatarData;
+                    avatarImg.style.display = 'block';
+                    avatarPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function saveProfile() {
+            currentUser.username = document.getElementById('edit-username').value;
+            currentUser.bio = document.getElementById('edit-bio').value;
+            currentUser.hobbies = document.getElementById('edit-hobbies').value;
+            currentUser.contact = document.getElementById('edit-contact').value;
+            if (editAvatarData) {
+                currentUser.avatar = editAvatarData;
+            }
+
+            if (db) {
+                try {
+                    await dbPut('users', currentUser);
+                } catch (e) {
+                    console.error('保存用户信息失败:', e);
+                }
+            }
+            showToast('保存成功');
+            closeEditProfileModal();
+            updateUserUI();
+        }
+
+        const CURRENT_VERSION = '2025053001';
+        
+        function checkVersion() {
+            const savedVersion = localStorage.getItem('app_version');
+            if (!savedVersion || savedVersion !== CURRENT_VERSION) {
+                localStorage.setItem('app_version', CURRENT_VERSION);
+                console.log('版本更新，清除旧缓存');
+                if (confirm('网站已更新，点击确定刷新页面？')) {
+                    window.location.reload(true);
+                }
+            }
+        }
+
+        function forceRefreshCache() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(registrations => {
+                    registrations.forEach(registration => {
+                        registration.unregister();
+                    });
+                });
+            }
+            if ('caches' in window) {
+                caches.keys().then(names => {
+                    names.forEach(name => {
+                        caches.delete(name);
+                    });
+                });
+            }
+        }
+
+        checkVersion();
+        forceRefreshCache();
+
+        init();
+    </script>
+</body>
+</html>
